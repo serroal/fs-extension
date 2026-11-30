@@ -1,21 +1,21 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { TextField, Button } from '@mui/material'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { TextField, Button } from "@mui/material";
 
 const BlogForm = ({ createBlog }) => {
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
-  const navigate = useNavigate()
+  const [title, setTitle] = useState("");
+  const [author, setAuthor] = useState("");
+  const [url, setUrl] = useState("");
+  const navigate = useNavigate();
 
   const addBlog = (event) => {
-    event.preventDefault()
-    createBlog({ title, author, url })
-    setTitle('')
-    setAuthor('')
-    setUrl('')
-    navigate('/')
-  }
+    event.preventDefault();
+    createBlog({ title, author, url });
+    setTitle("");
+    setAuthor("");
+    setUrl("");
+    navigate("/");
+  };
 
   return (
     <div>
@@ -51,10 +51,12 @@ const BlogForm = ({ createBlog }) => {
             fullWidth
           />
         </div>
-        <Button type="submit" variant="contained" style={{ marginTop: 10 }}>create</Button>
+        <Button type="submit" variant="contained" style={{ marginTop: 10 }}>
+          create
+        </Button>
       </form>
     </div>
-  )
-}
+  );
+};
 
-export default BlogForm
+export default BlogForm;
