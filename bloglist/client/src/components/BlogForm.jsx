@@ -1,20 +1,35 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { TextField, Button } from "@mui/material";
+import { useBlogsActions } from "../stores/blogs";
+import { useNotificationActions } from "../stores/notification";
 
-const BlogForm = ({ createBlog }) => {
+const BlogForm = () => {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [url, setUrl] = useState("");
   const navigate = useNavigate();
+  const { addBlog: createBlog } = useBlogsActions();
+  const { showNotification } = useNotificationActions();
 
-  const addBlog = (event) => {
+  const addBlog = async (event) => {
     event.preventDefault();
-    createBlog({ title, author, url });
-    setTitle("");
-    setAuthor("");
-    setUrl("");
-    navigate("/");
+    try {
+      await createBlog({ title, author, url });
+      showNotification({
+        text: `a new blog ${title} by ${author} added`,
+        type: "success",
+      });
+      setTitle("");
+      setAuthor("");
+      setUrl("");
+      navigate("/");
+    } catch (error) {
+      showNotification({
+        text: error.response.data.error,
+        type: "error",
+      });
+    }
   };
 
   return (

@@ -10,6 +10,7 @@ import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useNotificationActions } from "./stores/notification";
+import { useBlogsActions } from "./stores/blogs";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -18,15 +19,13 @@ const App = () => {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
   const { showNotification } = useNotificationActions();
+  const { initialize } = useBlogsActions();
 
   const compareLikes = (a, b) => b.likes - a.likes;
 
   useEffect(() => {
-    blogService.getAll().then((blogs) => {
-      const sortedBlogs = blogs.sort(compareLikes);
-      setBlogs(sortedBlogs);
-    });
-  }, []);
+    initialize();
+  }, [initialize]);
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem("loggedBloglistUser");
@@ -60,22 +59,6 @@ const App = () => {
     blogService.setToken(null);
     window.localStorage.clear();
     navigate("/");
-  };
-
-  const addBlog = async (newBlog) => {
-    try {
-      const createdBlog = await blogService.create(newBlog);
-      showNotification({
-        text: `a new blog ${createdBlog.title} by ${createdBlog.author} added`,
-        type: "success",
-      });
-      setBlogs([...blogs, createdBlog]);
-    } catch (error) {
-      showNotification({
-        text: error.response.data.error,
-        type: "error",
-      });
-    }
   };
 
   const updateBlog = async (id, blog) => {
@@ -152,7 +135,7 @@ const App = () => {
               />
             }
           />
-          <Route path="/create" element={<BlogForm createBlog={addBlog} />} />
+          <Route path="/create" element={<BlogForm />} />
           <Route
             path="/blogs/:id"
             element={
@@ -164,7 +147,7 @@ const App = () => {
               />
             }
           />
-          <Route path="/" element={<BlogList blogs={blogs} />} />
+          <Route path="/" element={<BlogList />} />
           <Route
             path="*"
             element={

@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import { useBlogs } from "../stores/blogs";
 
-const BlogList = ({ blogs }) => {
+const BlogList = () => {
+  const blogs = useBlogs();
+
   return (
     <div>
       <h2>blogs</h2>
