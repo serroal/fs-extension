@@ -2,11 +2,13 @@ import { useNavigate } from "react-router-dom";
 import { Link, Button, Box, Stack, Typography } from "@mui/material";
 import { useBlogsActions } from "../stores/blogs";
 import { useNotificationActions } from "../stores/notification";
+import { useUser } from "../stores/user";
 
-const Blog = ({ blog, user }) => {
+const Blog = ({ blog }) => {
   const navigate = useNavigate();
   const { addLike, deleteBlog } = useBlogsActions();
   const { showNotification } = useNotificationActions();
+  const user = useUser();
 
   const handleLike = async () => {
     try {

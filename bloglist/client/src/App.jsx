@@ -1,62 +1,34 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Routes, Route, Link, useNavigate, useMatch } from "react-router-dom";
 import { Container, AppBar, Toolbar, Button, Typography } from "@mui/material";
-import blogService from "./services/blogs";
-import loginService from "./services/login";
 import Notification from "./components/Notification";
 import BlogForm from "./components/BlogForm";
 import LoginForm from "./components/LoginForm";
 import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { useNotificationActions } from "./stores/notification";
 import { useBlogs } from "./stores/blogs";
 import { useBlogsActions } from "./stores/blogs";
+import { useUserActions } from "./stores/user";
+import { useUser } from "./stores/user";
 
 const App = () => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [user, setUser] = useState(null);
   const navigate = useNavigate();
-  const { showNotification } = useNotificationActions();
   const { initialize } = useBlogsActions();
   const blogs = useBlogs();
+  const { getLoggedUser, logout } = useUserActions();
+  const user = useUser();
 
   useEffect(() => {
     initialize();
   }, [initialize]);
 
   useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem("loggedBloglistUser");
-    if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON);
-      blogService.setToken(user.token);
-      setUser(user);
-    }
-  }, []);
-
-  const handleLogin = async (event) => {
-    event.preventDefault();
-    try {
-      const user = await loginService.login({ username, password });
-      window.localStorage.setItem("loggedBloglistUser", JSON.stringify(user));
-      blogService.setToken(user.token);
-      setUser(user);
-      setUsername("");
-      setPassword("");
-      navigate("/");
-    } catch {
-      showNotification({
-        text: "wrong username or password",
-        type: "error",
-      });
-    }
-  };
+    getLoggedUser();
+  }, [getLoggedUser]);
 
   const handleLogout = () => {
-    setUser(null);
-    blogService.setToken(null);
-    window.localStorage.clear();
+    logout();
     navigate("/");
   };
 
@@ -92,20 +64,9 @@ const App = () => {
       <Notification />
       <ErrorBoundary>
         <Routes>
-          <Route
-            path="/login"
-            element={
-              <LoginForm
-                username={username}
-                password={password}
-                handleUsernameChange={({ target }) => setUsername(target.value)}
-                handlePasswordChange={({ target }) => setPassword(target.value)}
-                handleLogin={handleLogin}
-              />
-            }
-          />
+          <Route path="/login" element={<LoginForm />} />
           <Route path="/create" element={<BlogForm />} />
-          <Route path="/blogs/:id" element={<Blog blog={blog} user={user} />} />
+          <Route path="/blogs/:id" element={<Blog blog={blog} />} />
           <Route path="/" element={<BlogList />} />
           <Route
             path="*"

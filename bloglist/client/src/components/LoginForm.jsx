@@ -1,12 +1,31 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { TextField, Button } from "@mui/material";
+import { useUserActions } from "../stores/user";
+import { useNotificationActions } from "../stores/notification";
 
-const LoginForm = ({
-  handleLogin,
-  handleUsernameChange,
-  handlePasswordChange,
-  username,
-  password,
-}) => {
+const LoginForm = () => {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const { showNotification } = useNotificationActions();
+  const { login } = useUserActions();
+  const navigate = useNavigate();
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    try {
+      await login({ username, password });
+      setUsername("");
+      setPassword("");
+      navigate("/");
+    } catch {
+      showNotification({
+        text: "wrong username or password",
+        type: "error",
+      });
+    }
+  };
+
   return (
     <div>
       <h2>Log in to application</h2>
@@ -15,7 +34,7 @@ const LoginForm = ({
           <TextField
             label="username"
             value={username}
-            onChange={handleUsernameChange}
+            onChange={({ target }) => setUsername(target.value)}
             variant="standard"
           />
         </div>
@@ -23,7 +42,7 @@ const LoginForm = ({
           <TextField
             label="password"
             value={password}
-            onChange={handlePasswordChange}
+            onChange={({ target }) => setPassword(target.value)}
             type="password"
             variant="standard"
           />
