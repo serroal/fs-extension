@@ -10,18 +10,17 @@ import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useNotificationActions } from "./stores/notification";
+import { useBlogs } from "./stores/blogs";
 import { useBlogsActions } from "./stores/blogs";
 
 const App = () => {
-  const [blogs, setBlogs] = useState([]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
   const { showNotification } = useNotificationActions();
   const { initialize } = useBlogsActions();
-
-  const compareLikes = (a, b) => b.likes - a.likes;
+  const blogs = useBlogs();
 
   useEffect(() => {
     initialize();
@@ -59,36 +58,6 @@ const App = () => {
     blogService.setToken(null);
     window.localStorage.clear();
     navigate("/");
-  };
-
-  const updateBlog = async (id, blog) => {
-    try {
-      const updatedBlog = await blogService.update(id, blog);
-      setBlogs(
-        blogs
-          .map((blog) => (blog.id !== updatedBlog.id ? blog : updatedBlog))
-          .sort(compareLikes),
-      );
-    } catch (error) {
-      showNotification({
-        text: error.response.data.error,
-        type: "error",
-      });
-    }
-  };
-
-  const deleteBlog = async (blog) => {
-    if (window.confirm(`Remove blog ${blog.title} by ${blog.author}`)) {
-      try {
-        await blogService.remove(blog.id);
-        setBlogs(blogs.filter((b) => b.id !== blog.id));
-      } catch (error) {
-        showNotification({
-          text: error.response.data.error,
-          type: "error",
-        });
-      }
-    }
   };
 
   const match = useMatch("/blogs/:id");
@@ -136,17 +105,7 @@ const App = () => {
             }
           />
           <Route path="/create" element={<BlogForm />} />
-          <Route
-            path="/blogs/:id"
-            element={
-              <Blog
-                blog={blog}
-                deleteBlog={deleteBlog}
-                updateBlog={updateBlog}
-                user={user}
-              />
-            }
-          />
+          <Route path="/blogs/:id" element={<Blog blog={blog} user={user} />} />
           <Route path="/" element={<BlogList />} />
           <Route
             path="*"

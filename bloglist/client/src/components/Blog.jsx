@@ -1,23 +1,36 @@
 import { useNavigate } from "react-router-dom";
 import { Link, Button, Box, Stack, Typography } from "@mui/material";
+import { useBlogsActions } from "../stores/blogs";
+import { useNotificationActions } from "../stores/notification";
 
-const Blog = ({ blog, updateBlog, deleteBlog, user }) => {
+const Blog = ({ blog, user }) => {
   const navigate = useNavigate();
+  const { addLike, deleteBlog } = useBlogsActions();
+  const { showNotification } = useNotificationActions();
 
-  const handleLike = () => {
-    const newBlog = {
-      title: blog.title,
-      author: blog.author,
-      url: blog.url,
-      likes: blog.likes + 1,
-      user: blog.user ? blog.user.id : undefined,
-    };
-    updateBlog(blog.id, newBlog);
+  const handleLike = async () => {
+    try {
+      await addLike(blog.id);
+    } catch (error) {
+      showNotification({
+        text: error.response.data.error,
+        type: "error",
+      });
+    }
   };
 
-  const handleDelete = () => {
-    deleteBlog(blog);
-    navigate("/");
+  const handleDelete = async () => {
+    if (window.confirm(`Remove blog ${blog.title} by ${blog.author}`)) {
+      try {
+        await deleteBlog(blog.id);
+        navigate("/");
+      } catch (error) {
+        showNotification({
+          text: error.response.data.error,
+          type: "error",
+        });
+      }
+    }
   };
 
   if (!blog) {

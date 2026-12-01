@@ -1,22 +1,21 @@
 import { create } from "zustand";
 import blogService from "../services/blogs";
 
-const useBlogsStore = create((set) => ({
+const useBlogsStore = create((set, get) => ({
   blogs: [],
   actions: {
-    /*addVote: async id => {
-      const anecdote = get().anecdotes.find(a => a.id === id)
-      const updated = await anecdoteService.update(
-        id, { ...anecdote, votes: anecdote.votes + 1 }
-      )
-      set(
-        state => ({ 
-          anecdotes: state.anecdotes.map(anecdote => 
-            anecdote.id === id ? updated : anecdote
-          ).toSorted((a, b) => b.votes - a.votes)
-        })
-      )
-    },*/
+    addLike: async (id) => {
+      const blog = get().blogs.find((b) => b.id === id);
+      const updated = await blogService.update(id, {
+        ...blog,
+        likes: blog.likes + 1,
+      });
+      set((state) => ({
+        blogs: state.blogs
+          .map((blog) => (blog.id === id ? updated : blog))
+          .toSorted((a, b) => b.likes - a.likes),
+      }));
+    },
     addBlog: async (blog) => {
       const createdBlog = await blogService.create(blog);
       set((state) => ({ blogs: [...state.blogs, createdBlog] }));
@@ -27,10 +26,12 @@ const useBlogsStore = create((set) => ({
         blogs: blogs.toSorted((a, b) => b.likes - a.likes),
       }));
     },
-    /*deleteAnecdote: async id => {
-      await anecdoteService.remove(id)
-      set((state) =>({ anecdotes: state.anecdotes.filter( a => a.id !== id )}))
-    }*/
+    deleteBlog: async (id) => {
+      await blogService.remove(id);
+      set((state) => ({
+        blogs: state.blogs.filter((b) => b.id !== id),
+      }));
+    },
   },
 }));
 
