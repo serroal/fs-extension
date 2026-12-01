@@ -9,14 +9,15 @@ import LoginForm from "./components/LoginForm";
 import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { useNotificationActions } from "./stores/notification";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState(null);
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  const { showNotification } = useNotificationActions();
 
   const compareLikes = (a, b) => b.likes - a.likes;
 
@@ -47,13 +48,10 @@ const App = () => {
       setPassword("");
       navigate("/");
     } catch {
-      setErrorMessage({
+      showNotification({
         text: "wrong username or password",
         type: "error",
       });
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
     }
   };
 
@@ -67,22 +65,16 @@ const App = () => {
   const addBlog = async (newBlog) => {
     try {
       const createdBlog = await blogService.create(newBlog);
-      setErrorMessage({
+      showNotification({
         text: `a new blog ${createdBlog.title} by ${createdBlog.author} added`,
         type: "success",
       });
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
       setBlogs([...blogs, createdBlog]);
     } catch (error) {
-      setErrorMessage({
+      showNotification({
         text: error.response.data.error,
         type: "error",
       });
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
     }
   };
 
@@ -95,13 +87,10 @@ const App = () => {
           .sort(compareLikes),
       );
     } catch (error) {
-      setErrorMessage({
+      showNotification({
         text: error.response.data.error,
         type: "error",
       });
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
     }
   };
 
@@ -111,13 +100,10 @@ const App = () => {
         await blogService.remove(blog.id);
         setBlogs(blogs.filter((b) => b.id !== blog.id));
       } catch (error) {
-        setErrorMessage({
+        showNotification({
           text: error.response.data.error,
           type: "error",
         });
-        setTimeout(() => {
-          setErrorMessage(null);
-        }, 5000);
       }
     }
   };
@@ -151,7 +137,7 @@ const App = () => {
           )}
         </Toolbar>
       </AppBar>
-      <Notification message={errorMessage} />
+      <Notification />
       <ErrorBoundary>
         <Routes>
           <Route

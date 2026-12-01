@@ -1,13 +1,19 @@
 import { Alert } from "@mui/material";
+import { useNotification } from "../stores/notification";
 
-const Notification = ({ message }) => {
-  if (message === null) {
+const Notification = () => {
+  const notification = useNotification();
+
+  if (notification === null) {
     return null;
   }
 
   return (
-    <Alert style={{ marginTop: 10, marginBottom: 10 }} severity={message.type}>
-      {message.text}
+    <Alert
+      style={{ marginTop: 10, marginBottom: 10 }}
+      severity={notification.type}
+    >
+      {notification.text}
     </Alert>
   );
 };
