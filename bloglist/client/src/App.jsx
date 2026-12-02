@@ -6,6 +6,7 @@ import BlogForm from "./components/BlogForm";
 import LoginForm from "./components/LoginForm";
 import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
+import UserList from "./components/UserList";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useBlogs } from "./stores/blogs";
 import { useBlogsActions } from "./stores/blogs";
@@ -46,6 +47,11 @@ const App = () => {
             blogs
           </Button>
           {user && (
+            <Button color="inherit" component={Link} to="/users">
+              users
+            </Button>
+          )}
+          {user && (
             <Button color="inherit" component={Link} to="/create">
               new blog
             </Button>
@@ -68,6 +74,7 @@ const App = () => {
           <Route path="/create" element={<BlogForm />} />
           <Route path="/blogs/:id" element={<Blog blog={blog} />} />
           <Route path="/" element={<BlogList />} />
+          <Route path="/users" element={<UserList />} />
           <Route
             path="*"
             element={
