@@ -1,10 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import { Link, Button, Box, Stack, Typography } from "@mui/material";
 import { useBlogs } from "../hooks/useBlogs";
+import useUser from "../hooks/useUser";
 
-const Blog = ({ blog, user }) => {
+const Blog = ({ blog }) => {
   const navigate = useNavigate();
   const { addLike, deleteBlog } = useBlogs();
+  const { user } = useUser();
 
   const handleLike = () => addLike(blog);
 
