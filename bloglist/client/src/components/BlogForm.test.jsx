@@ -4,14 +4,23 @@ import userEvent from "@testing-library/user-event";
 
 import BlogForm from "./BlogForm";
 
+const storeMocks = vi.hoisted(() => ({
+  addBlog: vi.fn(),
+}));
+
+vi.mock("../stores/blogs", () => ({
+  useBlogsActions: () => ({
+    addBlog: storeMocks.addBlog,
+  }),
+}));
+
 describe("<BlogForm />", () => {
-  test("after clicking the show button, url and likes are displayed", async () => {
+  test("submitting the form calls the store action with the blog details", async () => {
     const user = userEvent.setup();
-    const createBlog = vi.fn();
 
     render(
       <Router>
-        <BlogForm createBlog={createBlog} />
+        <BlogForm />
       </Router>,
     );
 
@@ -25,9 +34,10 @@ describe("<BlogForm />", () => {
     await user.type(urlInput, "http://testurl");
     await user.click(sendButton);
 
-    expect(createBlog.mock.calls).toHaveLength(1);
-    expect(createBlog.mock.calls[0][0].title).toBe("test title");
-    expect(createBlog.mock.calls[0][0].author).toBe("test author");
-    expect(createBlog.mock.calls[0][0].url).toBe("http://testurl");
+    expect(storeMocks.addBlog).toHaveBeenCalledWith({
+      title: "test title",
+      author: "test author",
+      url: "http://testurl",
+    });
   });
 });

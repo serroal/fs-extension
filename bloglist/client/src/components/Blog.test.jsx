@@ -3,21 +3,43 @@ import userEvent from "@testing-library/user-event";
 import { BrowserRouter as Router } from "react-router-dom";
 import Blog from "./Blog";
 
+const storeMocks = vi.hoisted(() => ({
+  addLike: vi.fn(),
+  user: null,
+}));
+
+vi.mock("../stores/blogs", () => ({
+  useBlogsActions: () => ({
+    addLike: storeMocks.addLike,
+  }),
+}));
+
+vi.mock("../stores/user", () => ({
+  useUser: () => storeMocks.user,
+}));
+
 const blog = {
+  id: "blog-id",
   title: "Test title",
   author: "Test author",
   url: "http://www.testurl.com",
   likes: 0,
   user: {
     username: "usercreator",
+    name: "Blog creator",
   },
 };
 
 describe("<Blog />", () => {
+  beforeEach(() => {
+    storeMocks.addLike.mockReset();
+    storeMocks.user = null;
+  });
+
   test("Blog information and the number of likes are displayed to unauthenticated users, buttons are not displayed", () => {
     render(
       <Router>
-        <Blog blog={blog} user={null} />
+        <Blog blog={blog} />
       </Router>,
     );
 
@@ -41,9 +63,11 @@ describe("<Blog />", () => {
   });
 
   test("Authenticated users who are not the blog's creator are shown only the like button", () => {
+    storeMocks.user = { username: "testuser" };
+
     render(
       <Router>
-        <Blog blog={blog} user={{ username: "testuser" }} />
+        <Blog blog={blog} />
       </Router>,
     );
 
@@ -67,9 +91,11 @@ describe("<Blog />", () => {
   });
 
   test("The blog's creator is also shown the delete button", () => {
+    storeMocks.user = { username: "usercreator" };
+
     render(
       <Router>
-        <Blog blog={blog} user={{ username: "usercreator" }} />
+        <Blog blog={blog} />
       </Router>,
     );
 
@@ -94,15 +120,11 @@ describe("<Blog />", () => {
 
   test("when clicking the like button twice, event handler is called twice", async () => {
     const user = userEvent.setup();
-    const updateBlog = vi.fn();
+    storeMocks.user = { username: "testuser" };
 
     render(
       <Router>
-        <Blog
-          blog={blog}
-          updateBlog={updateBlog}
-          user={{ username: "testuser" }}
-        />
+        <Blog blog={blog} />
       </Router>,
     );
 
@@ -110,6 +132,8 @@ describe("<Blog />", () => {
     await user.click(button);
     await user.click(button);
 
-    expect(updateBlog.mock.calls).toHaveLength(2);
+    expect(storeMocks.addLike).toHaveBeenCalledTimes(2);
+    expect(storeMocks.addLike).toHaveBeenNthCalledWith(1, blog.id);
+    expect(storeMocks.addLike).toHaveBeenNthCalledWith(2, blog.id);
   });
 });
