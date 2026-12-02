@@ -1,4 +1,4 @@
-import { Routes, Route, Link, useNavigate, useMatch } from "react-router-dom";
+import { Routes, Route, Link, useMatch } from "react-router-dom";
 import { Container, AppBar, Toolbar, Button, Typography } from "@mui/material";
 import Notification from "./components/Notification";
 import BlogForm from "./components/BlogForm";
@@ -10,14 +10,10 @@ import { useBlogs } from "./hooks/useBlogs";
 import useUser from "./hooks/useUser";
 
 const App = () => {
-  const navigate = useNavigate();
   const { blogs } = useBlogs();
   const { user, logout } = useUser();
 
-  const handleLogout = () => {
-    logout();
-    navigate("/");
-  };
+  const handleLogout = () => logout();
 
   const match = useMatch("/blogs/:id");
   const blog = match ? blogs.find((blog) => blog.id === match.params.id) : null;

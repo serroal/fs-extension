@@ -9,13 +9,13 @@ import { UserContextProvider } from "./UserContext";
 const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  <NotificationContextProvider>
-    <UserContextProvider>
-      <QueryClientProvider client={queryClient}>
-        <Router>
+  <Router>
+    <NotificationContextProvider>
+      <UserContextProvider>
+        <QueryClientProvider client={queryClient}>
           <App />
-        </Router>
-      </QueryClientProvider>
-    </UserContextProvider>
-  </NotificationContextProvider>,
+        </QueryClientProvider>
+      </UserContextProvider>
+    </NotificationContextProvider>
+  </Router>,
 );
