@@ -6,19 +6,21 @@ import BlogForm from "./components/BlogForm";
 import LoginForm from "./components/LoginForm";
 import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
+import User from "./components/User";
 import UserList from "./components/UserList";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useBlogs } from "./stores/blogs";
 import { useBlogsActions } from "./stores/blogs";
 import { useUserActions } from "./stores/user";
-import { useUser } from "./stores/user";
+import { useUser, useUsers } from "./stores/user";
 
 const App = () => {
   const navigate = useNavigate();
   const { initialize } = useBlogsActions();
   const blogs = useBlogs();
   const { getLoggedUser, logout } = useUserActions();
-  const user = useUser();
+  const loggedUser = useUser();
+  const users = useUsers();
 
   useEffect(() => {
     initialize();
@@ -33,8 +35,15 @@ const App = () => {
     navigate("/");
   };
 
-  const match = useMatch("/blogs/:id");
-  const blog = match ? blogs.find((blog) => blog.id === match.params.id) : null;
+  const blogMatch = useMatch("/blogs/:id");
+  const blog = blogMatch
+    ? blogs.find((blog) => blog.id === blogMatch.params.id)
+    : null;
+
+  const userMatch = useMatch("/users/:id");
+  const user = userMatch
+    ? users.find((user) => user.id === userMatch.params.id)
+    : null;
 
   return (
     <Container>
@@ -46,17 +55,17 @@ const App = () => {
           <Button color="inherit" component={Link} to="/">
             blogs
           </Button>
-          {user && (
+          {loggedUser && (
             <Button color="inherit" component={Link} to="/users">
               users
             </Button>
           )}
-          {user && (
+          {loggedUser && (
             <Button color="inherit" component={Link} to="/create">
               new blog
             </Button>
           )}
-          {user ? (
+          {loggedUser ? (
             <Button color="inherit" onClick={handleLogout}>
               logout
             </Button>
@@ -74,6 +83,7 @@ const App = () => {
           <Route path="/create" element={<BlogForm />} />
           <Route path="/blogs/:id" element={<Blog blog={blog} />} />
           <Route path="/" element={<BlogList />} />
+          <Route path="/users/:id" element={<User user={user} />} />
           <Route path="/users" element={<UserList />} />
           <Route
             path="*"
