@@ -79,6 +79,12 @@ const Blog = ({ blog }) => {
           </Button>
         )}
       </Stack>
+      <h3>comments</h3>
+      <ul>
+        {blog.comments.map((comment) => (
+          <li key={comment}>{comment}</li>
+        ))}
+      </ul>
     </Box>
   );
 };

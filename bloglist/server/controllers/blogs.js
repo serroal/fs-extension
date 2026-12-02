@@ -22,6 +22,27 @@ blogsRouter.post("/", userExtractor, async (request, response) => {
   response.status(201).json(savedBlog);
 });
 
+blogsRouter.post("/:id/comments", async (request, response) => {
+  const { comment } = request.body;
+
+  if (typeof comment !== "string" || comment.trim().length === 0) {
+    return response
+      .status(400)
+      .json({ error: "comment must be a non-empty string" });
+  }
+
+  const blog = await Blog.findById(request.params.id);
+  if (!blog) {
+    return response.status(404).end();
+  }
+
+  blog.comments = [...blog.comments, comment.trim()];
+  const updatedBlog = await blog.save();
+
+  await updatedBlog.populate("user", { username: 1, name: 1 });
+  return response.json(updatedBlog);
+});
+
 blogsRouter.delete("/:id", userExtractor, async (request, response) => {
   const { user, params } = request;
 
