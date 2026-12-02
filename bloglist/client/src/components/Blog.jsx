@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom";
-import { Link, Button, Box, Stack, Typography } from "@mui/material";
+import { Link, Button, Box, Stack, Typography, TextField } from "@mui/material";
 import { useBlogsActions } from "../stores/blogs";
 import { useNotificationActions } from "../stores/notification";
 import { useUser } from "../stores/user";
 
 const Blog = ({ blog }) => {
   const navigate = useNavigate();
-  const { addLike, deleteBlog } = useBlogsActions();
+  const { addLike, deleteBlog, addComment } = useBlogsActions();
   const { showNotification } = useNotificationActions();
   const user = useUser();
 
@@ -32,6 +32,19 @@ const Blog = ({ blog }) => {
           type: "error",
         });
       }
+    }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    try {
+      await addComment(blog.id, event.target.comment.value);
+      event.target.reset();
+    } catch (error) {
+      showNotification({
+        text: error.response.data.error,
+        type: "error",
+      });
     }
   };
 
@@ -80,6 +93,25 @@ const Blog = ({ blog }) => {
         )}
       </Stack>
       <h3>comments</h3>
+      {user && (
+        <form onSubmit={handleSubmit}>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: "center", mt: 1 }}
+          >
+            <TextField
+              label="add a comment"
+              name="comment"
+              size="small"
+              margin="dense"
+            />
+            <Button type="submit" variant="contained">
+              add comment
+            </Button>
+          </Stack>
+        </form>
+      )}
       <ul>
         {blog.comments.map((comment) => (
           <li key={comment}>{comment}</li>
