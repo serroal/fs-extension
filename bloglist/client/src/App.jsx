@@ -9,23 +9,16 @@ import LoginForm from "./components/LoginForm";
 import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
 import ErrorBoundary from "./components/ErrorBoundary";
+import useNotify from "./hooks/useNotify";
+import { useBlogs } from "./hooks/useBlogs";
 
 const App = () => {
-  const [blogs, setBlogs] = useState([]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState(null);
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
-
-  const compareLikes = (a, b) => b.likes - a.likes;
-
-  useEffect(() => {
-    blogService.getAll().then((blogs) => {
-      const sortedBlogs = blogs.sort(compareLikes);
-      setBlogs(sortedBlogs);
-    });
-  }, []);
+  const { showNotification } = useNotify();
+  const { blogs } = useBlogs();
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem("loggedBloglistUser");
@@ -47,13 +40,10 @@ const App = () => {
       setPassword("");
       navigate("/");
     } catch {
-      setErrorMessage({
+      showNotification({
         text: "wrong username or password",
         type: "error",
       });
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
     }
   };
 
@@ -62,64 +52,6 @@ const App = () => {
     blogService.setToken(null);
     window.localStorage.clear();
     navigate("/");
-  };
-
-  const addBlog = async (newBlog) => {
-    try {
-      const createdBlog = await blogService.create(newBlog);
-      setErrorMessage({
-        text: `a new blog ${createdBlog.title} by ${createdBlog.author} added`,
-        type: "success",
-      });
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
-      setBlogs([...blogs, createdBlog]);
-    } catch (error) {
-      setErrorMessage({
-        text: error.response.data.error,
-        type: "error",
-      });
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
-    }
-  };
-
-  const updateBlog = async (id, blog) => {
-    try {
-      const updatedBlog = await blogService.update(id, blog);
-      setBlogs(
-        blogs
-          .map((blog) => (blog.id !== updatedBlog.id ? blog : updatedBlog))
-          .sort(compareLikes),
-      );
-    } catch (error) {
-      setErrorMessage({
-        text: error.response.data.error,
-        type: "error",
-      });
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
-    }
-  };
-
-  const deleteBlog = async (blog) => {
-    if (window.confirm(`Remove blog ${blog.title} by ${blog.author}`)) {
-      try {
-        await blogService.remove(blog.id);
-        setBlogs(blogs.filter((b) => b.id !== blog.id));
-      } catch (error) {
-        setErrorMessage({
-          text: error.response.data.error,
-          type: "error",
-        });
-        setTimeout(() => {
-          setErrorMessage(null);
-        }, 5000);
-      }
-    }
   };
 
   const match = useMatch("/blogs/:id");
@@ -151,7 +83,7 @@ const App = () => {
           )}
         </Toolbar>
       </AppBar>
-      <Notification message={errorMessage} />
+      <Notification />
       <ErrorBoundary>
         <Routes>
           <Route
@@ -166,19 +98,9 @@ const App = () => {
               />
             }
           />
-          <Route path="/create" element={<BlogForm createBlog={addBlog} />} />
-          <Route
-            path="/blogs/:id"
-            element={
-              <Blog
-                blog={blog}
-                deleteBlog={deleteBlog}
-                updateBlog={updateBlog}
-                user={user}
-              />
-            }
-          />
-          <Route path="/" element={<BlogList blogs={blogs} />} />
+          <Route path="/create" element={<BlogForm />} />
+          <Route path="/blogs/:id" element={<Blog blog={blog} user={user} />} />
+          <Route path="/" element={<BlogList />} />
           <Route
             path="*"
             element={

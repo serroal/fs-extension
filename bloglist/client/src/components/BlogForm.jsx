@@ -1,16 +1,24 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { TextField, Button } from "@mui/material";
+import { useBlogs } from "../hooks/useBlogs";
 
-const BlogForm = ({ createBlog }) => {
+const BlogForm = () => {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [url, setUrl] = useState("");
   const navigate = useNavigate();
+  const { addBlog: createBlog } = useBlogs();
 
-  const addBlog = (event) => {
+  const addBlog = async (event) => {
     event.preventDefault();
-    createBlog({ title, author, url });
+
+    try {
+      await createBlog({ title, author, url });
+    } catch {
+      return;
+    }
+
     setTitle("");
     setAuthor("");
     setUrl("");

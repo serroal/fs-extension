@@ -1,6 +1,17 @@
 import { Link } from "react-router-dom";
+import { useBlogs } from "../hooks/useBlogs";
 
-const BlogList = ({ blogs }) => {
+const BlogList = () => {
+  const { blogs, isPending, isError } = useBlogs();
+
+  if (isPending) {
+    return <div>loading data...</div>;
+  }
+
+  if (isError) {
+    return <div>blog service not available due to problems in server</div>;
+  }
+
   return (
     <div>
       <h2>blogs</h2>

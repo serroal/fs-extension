@@ -1,22 +1,19 @@
 import { useNavigate } from "react-router-dom";
 import { Link, Button, Box, Stack, Typography } from "@mui/material";
+import { useBlogs } from "../hooks/useBlogs";
 
-const Blog = ({ blog, updateBlog, deleteBlog, user }) => {
+const Blog = ({ blog, user }) => {
   const navigate = useNavigate();
+  const { addLike, deleteBlog } = useBlogs();
 
-  const handleLike = () => {
-    const newBlog = {
-      title: blog.title,
-      author: blog.author,
-      url: blog.url,
-      likes: blog.likes + 1,
-      user: blog.user ? blog.user.id : undefined,
-    };
-    updateBlog(blog.id, newBlog);
-  };
+  const handleLike = () => addLike(blog);
 
-  const handleDelete = () => {
-    deleteBlog(blog);
+  const handleDelete = async () => {
+    try {
+      await deleteBlog(blog);
+    } catch {
+      return;
+    }
     navigate("/");
   };
 
