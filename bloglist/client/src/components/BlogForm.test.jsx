@@ -1,33 +1,39 @@
 import { render, screen } from "@testing-library/react";
-import { BrowserRouter as Router } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
-
 import BlogForm from "./BlogForm";
 
+const mocks = vi.hoisted(() => ({
+  addBlog: vi.fn(),
+}));
+
+vi.mock("../hooks/useBlogs", () => ({
+  useBlogs: () => ({ addBlog: mocks.addBlog }),
+}));
+
 describe("<BlogForm />", () => {
-  test("after clicking the show button, url and likes are displayed", async () => {
+  beforeEach(() => {
+    mocks.addBlog.mockReset().mockResolvedValue(undefined);
+  });
+
+  test("submits the blog", async () => {
     const user = userEvent.setup();
-    const createBlog = vi.fn();
 
     render(
-      <Router>
-        <BlogForm createBlog={createBlog} />
-      </Router>,
+      <MemoryRouter>
+        <BlogForm />
+      </MemoryRouter>,
     );
 
-    const titleInput = screen.getByLabelText("title");
-    const authorInput = screen.getByLabelText("author");
-    const urlInput = screen.getByLabelText("url");
-    const sendButton = screen.getByText("create");
+    await user.type(screen.getByLabelText("title"), "test title");
+    await user.type(screen.getByLabelText("author"), "test author");
+    await user.type(screen.getByLabelText("url"), "http://testurl");
+    await user.click(screen.getByRole("button", { name: "create" }));
 
-    await user.type(titleInput, "test title");
-    await user.type(authorInput, "test author");
-    await user.type(urlInput, "http://testurl");
-    await user.click(sendButton);
-
-    expect(createBlog.mock.calls).toHaveLength(1);
-    expect(createBlog.mock.calls[0][0].title).toBe("test title");
-    expect(createBlog.mock.calls[0][0].author).toBe("test author");
-    expect(createBlog.mock.calls[0][0].url).toBe("http://testurl");
+    expect(mocks.addBlog).toHaveBeenCalledWith({
+      title: "test title",
+      author: "test author",
+      url: "http://testurl",
+    });
   });
 });
