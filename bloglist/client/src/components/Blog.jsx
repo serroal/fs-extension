@@ -75,7 +75,7 @@ const Blog = ({ blog }) => {
         </Link>
       </Typography>
       <Typography variant="body2" color="textSecondary" gutterBottom>
-        {blog.user ? `Added by ${blog.user.name}` : ""}
+        Added by {blog.user.name}
       </Typography>
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 1 }}>
         <Typography variant="body1">
@@ -86,7 +86,7 @@ const Blog = ({ blog }) => {
             like
           </Button>
         )}
-        {blog.user && user && user.username === blog.user.username && (
+        {user && user.username === blog.user.username && (
           <Button onClick={handleDelete} variant="outlined" color="error">
             remove
           </Button>
