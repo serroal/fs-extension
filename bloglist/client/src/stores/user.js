@@ -2,6 +2,7 @@ import { create } from "zustand";
 import blogService from "../services/blogs";
 import loginService from "../services/login";
 import userService from "../services/users";
+import { getUser, saveUser, removeUser } from "../services/persistentUser";
 
 const useUserStore = create((set) => ({
   loggedUser: null,
@@ -13,19 +14,18 @@ const useUserStore = create((set) => ({
     },
     login: async ({ username, password }) => {
       const user = await loginService.login({ username, password });
-      window.localStorage.setItem("loggedBloglistUser", JSON.stringify(user));
+      saveUser(user);
       blogService.setToken(user.token);
       set(() => ({ loggedUser: user }));
     },
     logout: async () => {
       set(() => ({ loggedUser: null }));
       blogService.setToken(null);
-      window.localStorage.clear();
+      removeUser();
     },
     getLoggedUser: () => {
-      const loggedUserJSON = window.localStorage.getItem("loggedBloglistUser");
-      if (loggedUserJSON) {
-        const user = JSON.parse(loggedUserJSON);
+      const user = getUser();
+      if (user) {
         blogService.setToken(user.token);
         set(() => ({ loggedUser: user }));
       }
