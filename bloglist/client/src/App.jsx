@@ -1,5 +1,12 @@
 import { useEffect } from "react";
-import { Routes, Route, Link, useNavigate, useMatch } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+  useMatch,
+  useLocation,
+} from "react-router-dom";
 import { Container, AppBar, Toolbar, Button, Typography } from "@mui/material";
 import Notification from "./components/Notification";
 import BlogForm from "./components/BlogForm";
@@ -16,6 +23,7 @@ import { useUser, useUsers } from "./stores/user";
 
 const App = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { initialize } = useBlogsActions();
   const blogs = useBlogs();
   const { getLoggedUser, logout } = useUserActions();
@@ -77,7 +85,7 @@ const App = () => {
         </Toolbar>
       </AppBar>
       <Notification />
-      <ErrorBoundary>
+      <ErrorBoundary key={location.pathname}>
         <Routes>
           <Route path="/login" element={<LoginForm />} />
           <Route path="/create" element={<BlogForm />} />
